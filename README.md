@@ -20,7 +20,7 @@ A native C++ desktop editor for preparing iPhone wallpapers and inspecting Tendi
 - Batch export all device presets into a chosen folder
 - Drag-and-drop supported image files directly onto the app
 - Remember editor settings between launches with local application preferences
-- Automatically remember the selected device, zoom, crop position and rotation
+- Automatically remember the selected device, zoom, crop position, rotation, flips and image adjustments
 - Show source image dimensions and file size
 - Lightweight motion preview
 - Read-only .tendies / ZIP package inspector
@@ -43,7 +43,11 @@ cmake --build build --config Release
 ## Windows EXE
 Every successful build on `main` is automatically published as a GitHub Release. Each release includes `PosterTendies-Windows-x64.zip` (EXE plus required Qt runtime files) and `SHA256SUMS.txt`. A short-lived Actions artifact is also uploaded for debugging.
 
-## Release automation\nThe `Publish Windows Release` workflow waits for a successful `Build Windows EXE` run on `main`, downloads that exact run artifact, packages it, calculates a SHA-256 checksum, and publishes a versioned GitHub Release. Failed builds and pull-request builds are never released.\n\n## Roadmap
+## Release automation
+
+The `Publish Windows Release` workflow waits for a successful `Build Windows EXE` run on `main`, downloads that exact run artifact, packages it, calculates a SHA-256 checksum, and publishes a versioned GitHub Release. Failed builds and pull-request builds are never released.
+
+## Roadmap
 1. Inspect and safely extract archive contents into a temporary workspace
 2. Parse PosterBoard descriptor metadata and validate required assets
 3. Add layer/resource preview
