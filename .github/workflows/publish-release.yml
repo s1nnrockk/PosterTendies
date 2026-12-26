@@ -40,10 +40,11 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.4.${{ github.event.workflow_run.run_number }}
-          name: PosterTendies 0.4.${{ github.event.workflow_run.run_number }}
+          tag_name: v0.4.0-build.${{ github.event.workflow_run.run_number }}
+          name: PosterTendies 0.4.0 · Build #${{ github.event.workflow_run.run_number }}
           target_commitish: ${{ github.event.workflow_run.head_sha }}
           generate_release_notes: true
+          fail_on_unmatched_files: true
           make_latest: true
           files: |
             PosterTendies-Windows-x64.zip
