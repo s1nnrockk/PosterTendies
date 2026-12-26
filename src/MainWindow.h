@@ -5,6 +5,8 @@
 #include <QSlider>
 #include <QTimer>
 #include <QComboBox>
+#include <QDragEnterEvent>
+#include <QDropEvent>
 
 class MainWindow final : public QMainWindow {
     Q_OBJECT
@@ -13,11 +15,18 @@ public:
 private:
     void buildUi();
     void importImage();
+    bool loadImageFromPath(const QString& path);
+    void exportAllPresets();
+    void saveSettings() const;
+    void loadSettings();
     void exportPng();
     void openTendies();
     void updatePreview();
     void setStatus(const QString& message);
     QSize targetResolution() const;
+protected:
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
     QImage renderWallpaper(const QSize& size) const;
     QImage sourceImage_;
     QLabel* previewLabel_ = nullptr;
