@@ -273,8 +273,12 @@ void MainWindow::buildUi() {
 
     auto* transformButtons = new QHBoxLayout;
     auto* rotateButton = makeButton("↻ Rotate");
+    auto* flipHorizontalButton = makeButton("⇆ Flip H");
+    auto* flipVerticalButton = makeButton("⇅ Flip V");
     auto* resetButton = makeButton("Reset");
     transformButtons->addWidget(rotateButton);
+    transformButtons->addWidget(flipHorizontalButton);
+    transformButtons->addWidget(flipVerticalButton);
     transformButtons->addWidget(resetButton);
     inspectorLayout->addLayout(transformButtons);
 
@@ -333,20 +337,40 @@ void MainWindow::buildUi() {
         verticalPositionSlider_->setValue(0);
         rotationDegrees_ = 0;
         updatePreview();
+        flipHorizontal_ = false;
+        flipVertical_ = false;
         setStatus("Transform reset");
         saveSettings();
     };
     connect(rotateButton, &QPushButton::clicked, this, rotateTransform);
+    connect(flipHorizontalButton, &QPushButton::clicked, this, [this] {
+        flipHorizontal_ = !flipHorizontal_;
+        updatePreview();
+        setStatus(flipHorizontal_ ? "Horizontal mirror enabled" : "Horizontal mirror disabled");
+        saveSettings();
+    });
+    connect(flipVerticalButton, &QPushButton::clicked, this, [this] {
+        flipVertical_ = !flipVertical_;
+        updatePreview();
+        setStatus(flipVertical_ ? "Vertical mirror enabled" : "Vertical mirror disabled");
+        saveSettings();
+    });
     connect(resetButton, &QPushButton::clicked, this, resetTransform);
 
     auto* importShortcut = new QShortcut(QKeySequence::Open, this);
     auto* exportShortcut = new QShortcut(QKeySequence::Save, this);
     auto* rotateShortcut = new QShortcut(QKeySequence("Ctrl+R"), this);
     auto* resetShortcut = new QShortcut(QKeySequence("Ctrl+Shift+R"), this);
+    auto* flipHorizontalShortcut = new QShortcut(QKeySequence("Ctrl+Alt+H"), this);
+    auto* flipVerticalShortcut = new QShortcut(QKeySequence("Ctrl+Alt+V"), this);
+    auto* batchExportShortcut = new QShortcut(QKeySequence("Ctrl+Shift+S"), this);
     connect(importShortcut, &QShortcut::activated, this, &MainWindow::importImage);
     connect(exportShortcut, &QShortcut::activated, this, &MainWindow::exportPng);
     connect(rotateShortcut, &QShortcut::activated, this, rotateTransform);
     connect(resetShortcut, &QShortcut::activated, this, resetTransform);
+    connect(flipHorizontalShortcut, &QShortcut::activated, flipHorizontalButton, &QPushButton::click);
+    connect(flipVerticalShortcut, &QShortcut::activated, flipVerticalButton, &QPushButton::click);
+    connect(batchExportShortcut, &QShortcut::activated, this, &MainWindow::exportAllPresets);
     setStatus("Ready · Import an image to begin");
 }
 
@@ -367,6 +391,8 @@ bool MainWindow::loadImageFromPath(const QString& fileName) {
     horizontalPositionSlider_->setValue(0);
     verticalPositionSlider_->setValue(0);
     rotationDegrees_ = 0;
+    flipHorizontal_ = false;
+    flipVertical_ = false;
     const QFileInfo fileInfo(fileName);
     imageInfoLabel_->setText(QString("%1\n%2 × %3\n%4 KB")
         .arg(fileInfo.fileName()).arg(sourceImage_.width()).arg(sourceImage_.height())
@@ -440,6 +466,8 @@ void MainWindow::saveSettings() const {
     settings.setValue("horizontalPosition", horizontalPositionSlider_ ? horizontalPositionSlider_->value() : 0);
     settings.setValue("verticalPosition", verticalPositionSlider_ ? verticalPositionSlider_->value() : 0);
     settings.setValue("rotation", rotationDegrees_);
+    settings.setValue("flipHorizontal", flipHorizontal_);
+    settings.setValue("flipVertical", flipVertical_);
 }
 
 void MainWindow::loadSettings() {
@@ -449,6 +477,8 @@ void MainWindow::loadSettings() {
     if (horizontalPositionSlider_) horizontalPositionSlider_->setValue(settings.value("horizontalPosition", 0).toInt());
     if (verticalPositionSlider_) verticalPositionSlider_->setValue(settings.value("verticalPosition", 0).toInt());
     rotationDegrees_ = settings.value("rotation", 0).toInt() % 360;
+    flipHorizontal_ = settings.value("flipHorizontal", false).toBool();
+    flipVertical_ = settings.value("flipVertical", false).toBool();
 }
 
 QSize MainWindow::targetResolution() const {
@@ -463,6 +493,7 @@ QImage MainWindow::renderWallpaper(const QSize& size) const {
     if (rotationDegrees_ != 0) {
         QTransform transform;
         transform.rotate(rotationDegrees_);
+        transform.scale(flipHorizontal_ ? -1.0 : 1.0, flipVertical_ ? -1.0 : 1.0);
         oriented = oriented.transformed(transform, Qt::SmoothTransformation);
     }
     return cropImage(oriented, size, zoomSlider_->value() / 100.0,
