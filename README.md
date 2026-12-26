@@ -1,6 +1,6 @@
 # PosterTendies
 
-A native C++ desktop editor for preparing iPhone wallpapers and inspecting Tendies / PosterBoard packages.
+A native C++ desktop editor for preparing iPhone wallpapers and inspecting Tendies / PosterBoard packages (version 0.3.0).
 
 ## Tech stack
 - C++20
@@ -10,7 +10,7 @@ A native C++ desktop editor for preparing iPhone wallpapers and inspecting Tendi
 
 ## Current desktop build
 - Import PNG, JPG, BMP and WebP images
-- iPhone portrait preview
+- iPhone portrait preview with iPhone 11 selected by default
 - Scale, horizontal and vertical crop positioning
 - Rotate image in 90-degree steps and reset transforms
 - Export a 1179 x 2556 PNG using the exact preview crop settings
@@ -18,9 +18,10 @@ A native C++ desktop editor for preparing iPhone wallpapers and inspecting Tendi
 - Read-only .tendies / ZIP package inspector
 - Detect common top-level container and descriptor(s) package layouts
 - Show entry names and compressed / uncompressed sizes
+- Command-line archive validation mode used by the Windows CI smoke test
 
 ## Package inspector limits
-The inspector reads the ZIP central directory only. It does not extract files, rewrite descriptors, randomize identifiers, or export a modified .tendies package. ZIP64 and multi-disk ZIP files are not supported in this preview build. Treat the package layout label as a structural hint, not a full compatibility validation.
+The inspector reads the ZIP central directory only. It does not extract files, rewrite descriptors, randomize identifiers, or export a modified .tendies package. ZIP64 and multi-disk ZIP files are not supported in this preview build. The Windows CI creates a tiny descriptor-style test package and validates that the parser recognizes it. Treat the package layout label as a structural hint, not a full compatibility validation.
 
 ## Build locally
 Requires Visual Studio 2022 C++ Build Tools, CMake and Qt 6.8.3 (MSVC 2022 64-bit).
