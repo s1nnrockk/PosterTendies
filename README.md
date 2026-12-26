@@ -11,13 +11,14 @@ A native C++ desktop editor for preparing iPhone wallpapers and inspecting Tendi
 ## Current desktop build
 - Import PNG, JPG, BMP and WebP images
 - iPhone portrait preview with iPhone 11 selected by default
-- Presets for iPhone 11, 11 Pro, 12/13/14, 14 Pro and 15 Pro Max
+- 11 device presets, including iPhone SE 2/3, 11, 11 Pro, 12/13 mini, 12/13/14, 14 Pro, 15 Pro, 15 Pro Max, 16, 16 Plus, 16 Pro and 16 Pro Max
 - Scale, horizontal and vertical crop positioning
-- Rotate image in 90-degree steps and reset transforms
-- Keyboard shortcuts: Ctrl+O import, Ctrl+S export, Ctrl+R rotate, Ctrl+Shift+R reset
+- Rotate image in 90-degree steps, flip horizontally / vertically, and reset transforms
+- Keyboard shortcuts: Ctrl+O import, Ctrl+S export, Ctrl+R rotate, Ctrl+Shift+R reset, Ctrl+Alt+H/V flip, Ctrl+Shift+S batch export
 - Export PNG at the selected device preset resolution using the exact preview crop settings
-- Batch export all five device presets into a chosen folder
+- Batch export all device presets into a chosen folder
 - Drag-and-drop supported image files directly onto the app
+- Remember editor settings between launches with local application preferences
 - Automatically remember the selected device, zoom, crop position and rotation
 - Show source image dimensions and file size
 - Lightweight motion preview
