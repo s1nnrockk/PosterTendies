@@ -14,6 +14,7 @@ A native C++ desktop editor for preparing iPhone wallpapers and inspecting Tendi
 - Presets for iPhone 11, 11 Pro, 12/13/14, 14 Pro and 15 Pro Max
 - Scale, horizontal and vertical crop positioning
 - Rotate image in 90-degree steps and reset transforms
+- Keyboard shortcuts: Ctrl+O import, Ctrl+S export, Ctrl+R rotate, Ctrl+Shift+R reset
 - Export a 1179 x 2556 PNG using the exact preview crop settings
 - Lightweight motion preview
 - Read-only .tendies / ZIP package inspector
