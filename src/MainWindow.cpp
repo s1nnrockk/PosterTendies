@@ -336,9 +336,9 @@ void MainWindow::buildUi() {
         horizontalPositionSlider_->setValue(0);
         verticalPositionSlider_->setValue(0);
         rotationDegrees_ = 0;
-        updatePreview();
         flipHorizontal_ = false;
         flipVertical_ = false;
+        updatePreview();
         setStatus("Transform reset");
         saveSettings();
     };
@@ -490,7 +490,7 @@ QSize MainWindow::targetResolution() const {
 QImage MainWindow::renderWallpaper(const QSize& size) const {
     if (sourceImage_.isNull()) return {};
     QImage oriented = sourceImage_;
-    if (rotationDegrees_ != 0) {
+    if (rotationDegrees_ != 0 || flipHorizontal_ || flipVertical_) {
         QTransform transform;
         transform.rotate(rotationDegrees_);
         transform.scale(flipHorizontal_ ? -1.0 : 1.0, flipVertical_ ? -1.0 : 1.0);
