@@ -37,6 +37,9 @@ protected:
     QSlider* zoomSlider_ = nullptr;
     QSlider* horizontalPositionSlider_ = nullptr;
     QSlider* verticalPositionSlider_ = nullptr;
+    QSlider* brightnessSlider_ = nullptr;
+    QSlider* contrastSlider_ = nullptr;
+    QSlider* saturationSlider_ = nullptr;
     QTimer motionTimer_;
     bool motionEnabled_ = false;
     int motionPhase_ = 0;
