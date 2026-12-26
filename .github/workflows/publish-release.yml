@@ -1,0 +1,52 @@
+name: Publish Windows Release
+
+on:
+  workflow_run:
+    workflows: ["Build Windows EXE"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: poster-tendies-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: windows-2022
+    steps:
+      - name: Download successful Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: PosterTendies-Windows-x64
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: release-files
+
+      - name: Package release and generate checksum
+        shell: pwsh
+        run: |
+          if (!(Test-Path "release-files/PosterTendies.exe")) {
+            throw "The Windows build artifact does not contain PosterTendies.exe"
+          }
+          Compress-Archive -Path "release-files/*" -DestinationPath "PosterTendies-Windows-x64.zip" -CompressionLevel Optimal
+          $hash = (Get-FileHash "PosterTendies-Windows-x64.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  PosterTendies-Windows-x64.zip" | Set-Content "SHA256SUMS.txt" -Encoding ascii
+          Get-ChildItem release-files -Recurse | Select-Object FullName,Length
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.3.${{ github.event.workflow_run.run_number }}
+          name: PosterTendies 0.3.${{ github.event.workflow_run.run_number }}
+          target_commitish: ${{ github.event.workflow_run.head_sha }}
+          generate_release_notes: true
+          make_latest: true
+          files: |
+            PosterTendies-Windows-x64.zip
+            SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
