@@ -1,6 +1,11 @@
 #include "MainWindow.h"
 #include "TendiesArchive.h"
 #include <QFileDialog>
+#include <QFile>
+#include <QDir>
+#include <QSettings>
+#include <QLineEdit>
+#include <QMimeData>
 #include <QFileInfo>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -51,6 +56,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     resize(1380, 860);
     setMinimumSize(1050, 680);
     buildUi();
+    loadSettings();
+    setAcceptDrops(true);
     connect(&motionTimer_, &QTimer::timeout, this, [this] {
         motionPhase_ = (motionPhase_ + 1) % 120;
         updatePreview();
@@ -94,6 +101,9 @@ void MainWindow::buildUi() {
     brandBox->addWidget(subtitle);
     topLayout->addLayout(brandBox);
     topLayout->addStretch();
+    auto* exportAllButton = makeButton("Export all presets");
+    exportAllButton->setFixedWidth(150);
+    topLayout->addWidget(exportAllButton);
     auto* exportButton = makeButton("Export PNG", "Primary");
     exportButton->setFixedWidth(130);
     topLayout->addWidget(exportButton);
@@ -174,6 +184,7 @@ void MainWindow::buildUi() {
     connect(devicePreset_, &QComboBox::currentIndexChanged, this, [this](int index) {
         const QSize size = devicePreset_->itemData(index).toSize();
         resolutionLabel_->setText(QString("EXPORT · %1 × %2").arg(size.width()).arg(size.height()));
+        saveSettings();
     });
 
     auto* canvas = new QFrame;
@@ -288,6 +299,7 @@ void MainWindow::buildUi() {
     connect(importButton, &QPushButton::clicked, this, &MainWindow::importImage);
     connect(chooseImage, &QPushButton::clicked, this, &MainWindow::importImage);
     connect(exportButton, &QPushButton::clicked, this, &MainWindow::exportPng);
+    connect(exportAllButton, &QPushButton::clicked, this, &MainWindow::exportAllPresets);
     connect(openButton, &QPushButton::clicked, this, &MainWindow::openTendies);
     connect(builderNav, &QPushButton::clicked, this, &MainWindow::openTendies);
 
@@ -303,6 +315,9 @@ void MainWindow::buildUi() {
     connect(zoomSlider_, &QSlider::valueChanged, this, &MainWindow::updatePreview);
     connect(horizontalPositionSlider_, &QSlider::valueChanged, this, &MainWindow::updatePreview);
     connect(verticalPositionSlider_, &QSlider::valueChanged, this, &MainWindow::updatePreview);
+    connect(zoomSlider_, &QSlider::valueChanged, this, [this] { saveSettings(); });
+    connect(horizontalPositionSlider_, &QSlider::valueChanged, this, [this] { saveSettings(); });
+    connect(verticalPositionSlider_, &QSlider::valueChanged, this, [this] { saveSettings(); });
     const auto rotateTransform = [this] {
         rotationDegrees_ = (rotationDegrees_ + 90) % 360;
         updatePreview();
@@ -333,21 +348,102 @@ void MainWindow::buildUi() {
 void MainWindow::importImage() {
     const QString fileName = QFileDialog::getOpenFileName(this, "Import wallpaper", {},
         "Images (*.png *.jpg *.jpeg *.bmp *.webp)");
-    if (fileName.isEmpty()) return;
+    if (!fileName.isEmpty()) loadImageFromPath(fileName);
+}
+
+bool MainWindow::loadImageFromPath(const QString& fileName) {
     QImage loaded(fileName);
     if (loaded.isNull()) {
-        QMessageBox::warning(this, "Import failed", "The selected image could not be decoded.");
-        return;
+        QMessageBox::warning(this, "Import failed", "The selected file is not a supported or readable image.");
+        return false;
     }
     sourceImage_ = loaded;
     zoomSlider_->setValue(100);
     horizontalPositionSlider_->setValue(0);
     verticalPositionSlider_->setValue(0);
     rotationDegrees_ = 0;
-    imageInfoLabel_->setText(QString("%1\n%2 × %3").arg(QFileInfo(fileName).fileName())
-        .arg(sourceImage_.width()).arg(sourceImage_.height()));
-    setStatus("Imported: " + QFileInfo(fileName).fileName());
+    const QFileInfo fileInfo(fileName);
+    imageInfoLabel_->setText(QString("%1\n%2 × %3\n%4 KB")
+        .arg(fileInfo.fileName()).arg(sourceImage_.width()).arg(sourceImage_.height())
+        .arg(fileInfo.size() / 1024));
+    setStatus("Imported: " + fileInfo.fileName());
     updatePreview();
+    return true;
+}
+
+void MainWindow::dragEnterEvent(QDragEnterEvent* event) {
+    if (event->mimeData()->hasUrls()) {
+        for (const QUrl& url : event->mimeData()->urls()) {
+            if (url.isLocalFile()) {
+                event->acceptProposedAction();
+                return;
+            }
+        }
+    }
+    event->ignore();
+}
+
+void MainWindow::dropEvent(QDropEvent* event) {
+    for (const QUrl& url : event->mimeData()->urls()) {
+        if (!url.isLocalFile()) continue;
+        const QString path = url.toLocalFile();
+        const QString suffix = QFileInfo(path).suffix().toLower();
+        if (QStringList{"png", "jpg", "jpeg", "bmp", "webp"}.contains(suffix)) {
+            if (loadImageFromPath(path)) event->acceptProposedAction();
+            return;
+        }
+    }
+    event->ignore();
+}
+
+void MainWindow::exportAllPresets() {
+    if (sourceImage_.isNull()) {
+        QMessageBox::information(this, "Nothing to export", "Import an image first.");
+        return;
+    }
+    const QString folder = QFileDialog::getExistingDirectory(this, "Choose export folder");
+    if (folder.isEmpty()) return;
+
+    const int previousIndex = devicePreset_->currentIndex();
+    QStringList exported;
+    QStringList failed;
+    for (int i = 0; i < devicePreset_->count(); ++i) {
+        const QSize size = devicePreset_->itemData(i).toSize();
+        const QString deviceName = devicePreset_->itemText(i).section(" · ", 0, 0)
+            .replace('/', '-').replace(' ', '_');
+        const QString outputPath = QDir(folder).filePath(deviceName + "-Wallpaper.png");
+        const QImage output = renderWallpaper(size);
+        if (!output.isNull() && output.save(outputPath, "PNG"))
+            exported.append(QFileInfo(outputPath).fileName());
+        else
+            failed.append(deviceName);
+    }
+    devicePreset_->setCurrentIndex(previousIndex);
+    if (!failed.isEmpty())
+        QMessageBox::warning(this, "Batch export finished",
+            QString("Exported %1 presets. Failed: %2").arg(exported.size()).arg(failed.join(", ")));
+    else
+        QMessageBox::information(this, "Batch export complete",
+            QString("Created %1 wallpapers in:\n%2").arg(exported.size()).arg(folder));
+    setStatus(QString("Batch export · %1 of %2 succeeded").arg(exported.size()).arg(devicePreset_->count()));
+}
+
+void MainWindow::saveSettings() const {
+    QSettings settings("s1nnrockk", "PosterTendies");
+    settings.setValue("devicePreset", devicePreset_ ? devicePreset_->currentIndex() : 0);
+    settings.setValue("zoom", zoomSlider_ ? zoomSlider_->value() : 100);
+    settings.setValue("horizontalPosition", horizontalPositionSlider_ ? horizontalPositionSlider_->value() : 0);
+    settings.setValue("verticalPosition", verticalPositionSlider_ ? verticalPositionSlider_->value() : 0);
+    settings.setValue("rotation", rotationDegrees_);
+}
+
+void MainWindow::loadSettings() {
+    QSettings settings("s1nnrockk", "PosterTendies");
+    if (devicePreset_) devicePreset_->setCurrentIndex(settings.value("devicePreset", 0).toInt());
+    if (zoomSlider_) zoomSlider_->setValue(settings.value("zoom", 100).toInt());
+    if (horizontalPositionSlider_) horizontalPositionSlider_->setValue(settings.value("horizontalPosition", 0).toInt());
+    if (verticalPositionSlider_) verticalPositionSlider_->setValue(settings.value("verticalPosition", 0).toInt());
+    rotationDegrees_ = settings.value("rotation", 0).toInt() % 360;
 }
 
 QSize MainWindow::targetResolution() const {
