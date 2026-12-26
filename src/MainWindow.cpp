@@ -98,7 +98,7 @@ void MainWindow::buildUi() {
     auto* brandBox = new QVBoxLayout;
     auto* brand = new QLabel("POSTER TENDIES");
     brand->setObjectName("Brand");
-    auto* subtitle = new QLabel("C++ DESKTOP EDITION  ·  0.3.0");
+    auto* subtitle = new QLabel("C++ DESKTOP EDITION  ·  0.4.0");
     subtitle->setObjectName("Muted");
     brandBox->addWidget(brand);
     brandBox->addWidget(subtitle);
@@ -169,10 +169,16 @@ void MainWindow::buildUi() {
     presetCaption->setObjectName("Section");
     devicePreset_ = new QComboBox;
     devicePreset_->addItem("iPhone 11 · 828 × 1792", QSize(828, 1792));
+    devicePreset_->addItem("iPhone SE 2 / 3 · 750 × 1334", QSize(750, 1334));
+    devicePreset_->addItem("iPhone 12 mini / 13 mini · 1080 × 2340", QSize(1080, 2340));
     devicePreset_->addItem("iPhone 11 Pro · 1125 × 2436", QSize(1125, 2436));
     devicePreset_->addItem("iPhone 12 / 13 / 14 · 1170 × 2532", QSize(1170, 2532));
     devicePreset_->addItem("iPhone 14 Pro · 1179 × 2556", QSize(1179, 2556));
     devicePreset_->addItem("iPhone 15 Pro Max · 1290 × 2796", QSize(1290, 2796));
+    devicePreset_->addItem("iPhone 15 / 16 Pro · 1206 × 2622", QSize(1206, 2622));
+    devicePreset_->addItem("iPhone 16 / 16 Pro · 1179 × 2556", QSize(1179, 2556));
+    devicePreset_->addItem("iPhone 16 Plus · 1290 × 2796", QSize(1290, 2796));
+    devicePreset_->addItem("iPhone 16 Pro Max · 1320 × 2868", QSize(1320, 2868));
     devicePreset_->setMinimumWidth(220);
     devicePreset_->setMinimumHeight(36);
     devicePreset_->setStyleSheet("QComboBox { background:#242932; border:1px solid #343b46; border-radius:8px; padding:6px 9px; color:#e9ecdf; } QComboBox QAbstractItemView { background:#20252d; color:#e9ecdf; selection-background-color:#3a4930; }");
