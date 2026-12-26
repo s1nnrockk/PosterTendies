@@ -15,11 +15,6 @@ quint32 u32(const QByteArray& b, qsizetype p) {
         (quint32(quint8(b[p + 2])) << 16) |
         (quint32(quint8(b[p + 3])) << 24);
 }
-QString humanSize(quint64 bytes) {
-    const double mib = bytes / (1024.0 * 1024.0);
-    if (mib >= 1.0) return QString::number(mib, 'f', 2) + " MiB";
-    return QString::number(bytes / 1024.0, 'f', 1) + " KiB";
-}
 }
 
 bool TendiesArchive::inspect(const QString& path, TendiesArchiveInfo& info, QString& error) {
@@ -54,6 +49,7 @@ bool TendiesArchive::inspect(const QString& path, TendiesArchiveInfo& info, QStr
     const quint16 entryCount = u16(tail, eocd + 10);
     const quint32 directorySize = u32(tail, eocd + 12);
     const quint32 directoryOffset = u32(tail, eocd + 16);
+    const qint64 eocdAbsolute = fileSize - tailSize + eocd;
 
     if (diskNumber != 0 || directoryDisk != 0 || entriesOnDisk != entryCount) {
         error = "Multi-disk ZIP archives are not supported.";
@@ -63,7 +59,7 @@ bool TendiesArchive::inspect(const QString& path, TendiesArchiveInfo& info, QStr
         error = "ZIP64 packages are not supported by this preview build.";
         return false;
     }
-    if (entryCount > 50000 || quint64(directoryOffset) + directorySize > quint64(fileSize)) {
+    if (entryCount > 50000 || quint64(directoryOffset) + directorySize > quint64(eocdAbsolute)) {
         error = "The archive directory contains invalid or unsupported size values.";
         return false;
     }
@@ -88,6 +84,10 @@ bool TendiesArchive::inspect(const QString& path, TendiesArchiveInfo& info, QStr
         const quint16 flags = u16(header, 8);
         const quint32 compressed = u32(header, 20);
         const quint32 uncompressed = u32(header, 24);
+        if (compressed == 0xffffffffu || uncompressed == 0xffffffffu) {
+            error = "This archive uses ZIP64 entry sizes, which are not supported by this preview build.";
+            return false;
+        }
         const quint16 nameLength = u16(header, 28);
         const quint16 extraLength = u16(header, 30);
         const quint16 commentLength = u16(header, 32);
