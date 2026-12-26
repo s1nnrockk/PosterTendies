@@ -1,6 +1,10 @@
 #include "MainWindow.h"
+#include "TendiesArchive.h"
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QPlainTextEdit>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QMessageBox>
@@ -81,7 +85,7 @@ void MainWindow::buildUi() {
     auto* brandBox = new QVBoxLayout;
     auto* brand = new QLabel("POSTER TENDIES");
     brand->setObjectName("Brand");
-    auto* subtitle = new QLabel("C++ DESKTOP EDITION  ·  0.2.0");
+    auto* subtitle = new QLabel("C++ DESKTOP EDITION  ·  0.3.0");
     subtitle->setObjectName("Muted");
     brandBox->addWidget(brand);
     brandBox->addWidget(subtitle);
@@ -245,7 +249,7 @@ void MainWindow::buildUi() {
     auto* packageTitle = new QLabel("TENDIES PACKAGE");
     packageTitle->setObjectName("Section");
     inspectorLayout->addWidget(packageTitle);
-    auto* packageHint = new QLabel("Native .tendies parsing and PosterBoard export are planned for the next engine milestone.");
+    auto* packageHint = new QLabel("Inspect ZIP contents, package layout and file sizes. Editing and export are the next milestone.");
     packageHint->setObjectName("Muted");
     packageHint->setWordWrap(true);
     inspectorLayout->addWidget(packageHint);
