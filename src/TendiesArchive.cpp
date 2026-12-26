@@ -111,6 +111,14 @@ bool TendiesArchive::inspect(const QString& path, TendiesArchiveInfo& info, QStr
         if (!firstPart.isEmpty()) rootSet.insert(firstPart);
         countedCompressed += compressed;
         countedUncompressed += uncompressed;
+        const QString extension = QFileInfo(cleanName).suffix().toLower();
+        if (extension == "png" || extension == "jpg" || extension == "jpeg" ||
+            extension == "heic" || extension == "heif" || extension == "webp")
+            ++info.imageCount;
+        else if (extension == "mov" || extension == "mp4" || extension == "m4v")
+            ++info.videoCount;
+        else if (extension == "plist")
+            ++info.plistCount;
         if (info.previewEntries.size() < 250)
             info.previewEntries.append(cleanName);
     }
@@ -121,10 +129,10 @@ bool TendiesArchive::inspect(const QString& path, TendiesArchiveInfo& info, QStr
     info.roots = rootSet.values();
     info.roots.sort(Qt::CaseInsensitive);
 
-    const QString rootsLower = info.roots.join(" ").toLower();
-    if (rootsLower.contains("container"))
+    if (info.roots.contains("container", Qt::CaseInsensitive))
         info.format = "Container package";
-    else if (rootsLower.contains("descriptor"))
+    else if (info.roots.contains("descriptor", Qt::CaseInsensitive) ||
+             info.roots.contains("descriptors", Qt::CaseInsensitive))
         info.format = "Descriptor package";
     else
         info.format = "ZIP archive · package layout not recognized";
