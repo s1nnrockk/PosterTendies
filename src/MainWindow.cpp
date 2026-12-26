@@ -175,8 +175,8 @@ void MainWindow::buildUi() {
     devicePreset_->addItem("iPhone 12 / 13 / 14 · 1170 × 2532", QSize(1170, 2532));
     devicePreset_->addItem("iPhone 14 Pro · 1179 × 2556", QSize(1179, 2556));
     devicePreset_->addItem("iPhone 15 Pro Max · 1290 × 2796", QSize(1290, 2796));
-    devicePreset_->addItem("iPhone 15 / 16 Pro · 1206 × 2622", QSize(1206, 2622));
-    devicePreset_->addItem("iPhone 16 / 16 Pro · 1179 × 2556", QSize(1179, 2556));
+    devicePreset_->addItem("iPhone 16 Pro · 1206 × 2622", QSize(1206, 2622));
+    devicePreset_->addItem("iPhone 15 Pro / 16 · 1179 × 2556", QSize(1179, 2556));
     devicePreset_->addItem("iPhone 16 Plus · 1290 × 2796", QSize(1290, 2796));
     devicePreset_->addItem("iPhone 16 Pro Max · 1320 × 2868", QSize(1320, 2868));
     devicePreset_->setMinimumWidth(220);
