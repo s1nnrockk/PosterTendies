@@ -6,7 +6,7 @@ int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
     QApplication::setApplicationName("PosterTendies");
     QApplication::setOrganizationName("s1nnrockk");
-    QApplication::setApplicationVersion("0.3.0");
+    QApplication::setApplicationVersion("0.4.0");
     QApplication::setStyle("Fusion");
     app.setFont(QFont("Segoe UI", 10));
     MainWindow window;
