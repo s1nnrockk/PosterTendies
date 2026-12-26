@@ -6,6 +6,7 @@
 #include <QSettings>
 #include <QLineEdit>
 #include <QMimeData>
+#include <QDragEnterEvent>
 #include <QUrl>
 #include <QTextCursor>
 #include <QTextDocument>
