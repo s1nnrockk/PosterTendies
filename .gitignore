@@ -1,0 +1,8 @@
+/build/
+/dist/
+/release/
+*.user
+*.suo
+.vscode/
+.idea/
+.DS_Store
