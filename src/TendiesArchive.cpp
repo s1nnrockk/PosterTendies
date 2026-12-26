@@ -71,6 +71,7 @@ bool TendiesArchive::inspect(const QString& path, TendiesArchiveInfo& info, QStr
     info = {};
     info.fileName = QFileInfo(path).fileName();
     QSet<QString> rootSet;
+    QSet<QString> descriptorSet;
     quint64 countedCompressed = 0;
     quint64 countedUncompressed = 0;
 
@@ -108,6 +109,16 @@ bool TendiesArchive::inspect(const QString& path, TendiesArchiveInfo& info, QStr
 
         const QString cleanName = entryName;
         const QString firstPart = cleanName.section('/', 0, 0);
+        const QString lowerName = cleanName.toLower();
+        for (const QString& prefix : {QStringLiteral("descriptors/"), QStringLiteral("descriptor/")}) {
+            const qsizetype marker = lowerName.indexOf(prefix);
+            if (marker >= 0) {
+                const QString remainder = cleanName.mid(marker + prefix.size());
+                const QString descriptorId = remainder.section('/', 0, 0);
+                if (!descriptorId.isEmpty()) descriptorSet.insert(descriptorId);
+                break;
+            }
+        }
         if (!firstPart.isEmpty()) rootSet.insert(firstPart);
         countedCompressed += compressed;
         countedUncompressed += uncompressed;
@@ -127,6 +138,7 @@ bool TendiesArchive::inspect(const QString& path, TendiesArchiveInfo& info, QStr
     info.compressedBytes = countedCompressed;
     info.uncompressedBytes = countedUncompressed;
     info.roots = rootSet.values();
+    info.descriptorCount = descriptorSet.size();
     info.roots.sort(Qt::CaseInsensitive);
 
     if (info.roots.contains("container", Qt::CaseInsensitive))
