@@ -1,6 +1,6 @@
 # PosterTendies
 
-A native C++ desktop editor for preparing iPhone wallpapers and inspecting Tendies / PosterBoard packages (version 0.3.0).
+A native C++ desktop editor for preparing iPhone wallpapers and inspecting Tendies / PosterBoard packages (version 0.4.0).
 
 ## Tech stack
 - C++20
@@ -15,11 +15,16 @@ A native C++ desktop editor for preparing iPhone wallpapers and inspecting Tendi
 - Scale, horizontal and vertical crop positioning
 - Rotate image in 90-degree steps and reset transforms
 - Keyboard shortcuts: Ctrl+O import, Ctrl+S export, Ctrl+R rotate, Ctrl+Shift+R reset
-- Export a 1179 x 2556 PNG using the exact preview crop settings
+- Export PNG at the selected device preset resolution using the exact preview crop settings
+- Batch export all five device presets into a chosen folder
+- Drag-and-drop supported image files directly onto the app
+- Automatically remember the selected device, zoom, crop position and rotation
+- Show source image dimensions and file size
 - Lightweight motion preview
 - Read-only .tendies / ZIP package inspector
 - Detect common top-level container and descriptor(s) package layouts
-- Show entry names, compressed / uncompressed sizes, and image / video / plist counts
+- Show entry names, compressed / uncompressed sizes, and image / video / plist / descriptor counts
+- Search within the package report and save a text report
 - Command-line archive validation mode used by the Windows CI smoke test
 
 ## Package inspector limits
@@ -34,9 +39,9 @@ cmake --build build --config Release
 ~~~
 
 ## Windows EXE
-Every push to main starts the Build Windows EXE workflow. Download the PosterTendies-Windows-x64 artifact from the completed GitHub Actions run. It contains the executable and required Qt runtime libraries.
+Every successful build on `main` is automatically published as a GitHub Release. Each release includes `PosterTendies-Windows-x64.zip` (EXE plus required Qt runtime files) and `SHA256SUMS.txt`. A short-lived Actions artifact is also uploaded for debugging.
 
-## Roadmap
+## Release automation\nThe `Publish Windows Release` workflow waits for a successful `Build Windows EXE` run on `main`, downloads that exact run artifact, packages it, calculates a SHA-256 checksum, and publishes a versioned GitHub Release. Failed builds and pull-request builds are never released.\n\n## Roadmap
 1. Inspect and safely extract archive contents into a temporary workspace
 2. Parse PosterBoard descriptor metadata and validate required assets
 3. Add layer/resource preview
