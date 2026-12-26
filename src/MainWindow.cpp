@@ -423,7 +423,7 @@ void MainWindow::openTendies() {
         .arg(uncompressedMiB, 0, 'f', 2)
         .arg(info.imageCount)
         .arg(info.videoCount)
-        .arg(info.plistCount);
+        .arg(info.plistCount)\n        .arg(info.descriptorCount);
     report += "ROOT FOLDERS\n";
     report += info.roots.isEmpty() ? "(none detected)\n" : info.roots.join("\n") + "\n";
     report += "\nARCHIVE CONTENTS (first 250 entries)\n";
