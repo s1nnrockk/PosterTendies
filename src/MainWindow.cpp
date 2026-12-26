@@ -399,6 +399,7 @@ bool MainWindow::loadImageFromPath(const QString& fileName) {
     rotationDegrees_ = 0;
     flipHorizontal_ = false;
     flipVertical_ = false;
+    saveSettings();
     const QFileInfo fileInfo(fileName);
     imageInfoLabel_->setText(QString("%1\n%2 × %3\n%4 KB")
         .arg(fileInfo.fileName()).arg(sourceImage_.width()).arg(sourceImage_.height())
@@ -478,13 +479,18 @@ void MainWindow::saveSettings() const {
 
 void MainWindow::loadSettings() {
     QSettings settings("s1nnrockk", "PosterTendies");
-    if (devicePreset_) devicePreset_->setCurrentIndex(settings.value("devicePreset", 0).toInt());
-    if (zoomSlider_) zoomSlider_->setValue(settings.value("zoom", 100).toInt());
-    if (horizontalPositionSlider_) horizontalPositionSlider_->setValue(settings.value("horizontalPosition", 0).toInt());
-    if (verticalPositionSlider_) verticalPositionSlider_->setValue(settings.value("verticalPosition", 0).toInt());
+    const int preset = settings.value("devicePreset", 0).toInt();
+    const int zoom = settings.value("zoom", 100).toInt();
+    const int horizontal = settings.value("horizontalPosition", 0).toInt();
+    const int vertical = settings.value("verticalPosition", 0).toInt();
     rotationDegrees_ = settings.value("rotation", 0).toInt() % 360;
     flipHorizontal_ = settings.value("flipHorizontal", false).toBool();
     flipVertical_ = settings.value("flipVertical", false).toBool();
+    if (devicePreset_) devicePreset_->setCurrentIndex(qBound(0, preset, devicePreset_->count() - 1));
+    if (zoomSlider_) zoomSlider_->setValue(qBound(100, zoom, 250));
+    if (horizontalPositionSlider_) horizontalPositionSlider_->setValue(qBound(-100, horizontal, 100));
+    if (verticalPositionSlider_) verticalPositionSlider_->setValue(qBound(-100, vertical, 100));
+    saveSettings();
 }
 
 QSize MainWindow::targetResolution() const {
