@@ -363,10 +363,50 @@ void MainWindow::openTendies() {
     const QString fileName = QFileDialog::getOpenFileName(this, "Open Tendies package", {},
         "Tendies packages (*.tendies);;ZIP archives (*.zip)");
     if (fileName.isEmpty()) return;
-    QMessageBox::information(this, "Tendies package",
-        "Selected package:\n" + fileName +
-        "\n\nArchive inspection and native PosterBoard resource editing are not implemented yet.");
-    setStatus("Selected package: " + QFileInfo(fileName).fileName());
+
+    TendiesArchiveInfo info;
+    QString error;
+    if (!TendiesArchive::inspect(fileName, info, error)) {
+        QMessageBox::warning(this, "Could not inspect package", error);
+        setStatus("Package inspection failed");
+        return;
+    }
+
+    const double compressedMiB = info.compressedBytes / (1024.0 * 1024.0);
+    const double uncompressedMiB = info.uncompressedBytes / (1024.0 * 1024.0);
+    QString report;
+    report += "PACKAGE\\n" + info.fileName + "\\n\\n";
+    report += "DETECTED LAYOUT\\n" + info.format + "\\n\\n";
+    report += QString("FILES\\n%1 entries\\n%2 MiB compressed\\n%3 MiB uncompressed\\n\\n")
+        .arg(info.entryCount)
+        .arg(compressedMiB, 0, 'f', 2)
+        .arg(uncompressedMiB, 0, 'f', 2);
+    report += "ROOT FOLDERS\\n";
+    report += info.roots.isEmpty() ? "(none detected)\\n" : info.roots.join("\\n") + "\\n";
+    report += "\\nARCHIVE CONTENTS (first 250 entries)\\n";
+    report += info.previewEntries.join("\\n");
+    if (info.entryCount > quint32(info.previewEntries.size()))
+        report += QString("\\n\\n... and %1 more entries").arg(info.entryCount - info.previewEntries.size());
+
+    QDialog dialog(this);
+    dialog.setWindowTitle("Tendies package inspector");
+    dialog.resize(650, 560);
+    auto* layout = new QVBoxLayout(&dialog);
+    auto* summary = new QLabel(QString("%1  ·  %2  ·  %3 files")
+        .arg(info.fileName, info.format).arg(info.entryCount));
+    summary->setStyleSheet("font-weight:700; color:#d9eea5; padding:4px;");
+    auto* contents = new QPlainTextEdit;
+    contents->setReadOnly(true);
+    contents->setLineWrapMode(QPlainTextEdit::NoWrap);
+    contents->setPlainText(report);
+    contents->setStyleSheet("QPlainTextEdit { background:#15191f; color:#e7ebdf; border:1px solid #343b46; border-radius:8px; padding:10px; font-family:Consolas; }");
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addWidget(summary);
+    layout->addWidget(contents, 1);
+    layout->addWidget(buttons);
+    dialog.exec();
+    setStatus("Inspected package: " + QFileInfo(fileName).fileName());
 }
 
 void MainWindow::setStatus(const QString& message) {
