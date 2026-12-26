@@ -11,13 +11,14 @@ A native C++ desktop editor for preparing iPhone wallpapers and inspecting Tendi
 ## Current desktop build
 - Import PNG, JPG, BMP and WebP images
 - iPhone portrait preview with iPhone 11 selected by default
+- Presets for iPhone 11, 11 Pro, 12/13/14, 14 Pro and 15 Pro Max
 - Scale, horizontal and vertical crop positioning
 - Rotate image in 90-degree steps and reset transforms
 - Export a 1179 x 2556 PNG using the exact preview crop settings
 - Lightweight motion preview
 - Read-only .tendies / ZIP package inspector
 - Detect common top-level container and descriptor(s) package layouts
-- Show entry names and compressed / uncompressed sizes
+- Show entry names, compressed / uncompressed sizes, and image / video / plist counts
 - Command-line archive validation mode used by the Windows CI smoke test
 
 ## Package inspector limits
