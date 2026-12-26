@@ -1,33 +1,40 @@
 #pragma once
+
+#include <QComboBox>
+#include <QDropEvent>
 #include <QImage>
-#include <QMainWindow>
 #include <QLabel>
+#include <QMainWindow>
 #include <QSlider>
 #include <QTimer>
-#include <QComboBox>
-#include <QDragEnterEvent>
-#include <QDropEvent>
+
+class QDragEnterEvent;
 
 class MainWindow final : public QMainWindow {
     Q_OBJECT
+
 public:
     explicit MainWindow(QWidget* parent = nullptr);
+
+protected:
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
+
 private:
     void buildUi();
     void importImage();
     bool loadImageFromPath(const QString& path);
-    void exportAllPresets();
-    void saveSettings() const;
-    void loadSettings();
     void exportPng();
+    void exportAllPresets();
     void openTendies();
     void updatePreview();
     void setStatus(const QString& message);
+    void saveSettings() const;
+    void loadSettings();
+
     QSize targetResolution() const;
-protected:
-    void dragEnterEvent(QDragEnterEvent* event) override;
-    void dropEvent(QDropEvent* event) override;
     QImage renderWallpaper(const QSize& size) const;
+
     QImage sourceImage_;
     QLabel* previewLabel_ = nullptr;
     QLabel* statusLabel_ = nullptr;
