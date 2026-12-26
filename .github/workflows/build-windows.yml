@@ -2,9 +2,21 @@ name: Build Windows EXE
 on:
   push:
     branches: [main]
+    paths:
+      - "src/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/build-windows.yml"
   pull_request:
     branches: [main]
+    paths:
+      - "src/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/build-windows.yml"
   workflow_dispatch:
+
+concurrency:
+  group: poster-tendies-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -12,6 +24,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-2022
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
