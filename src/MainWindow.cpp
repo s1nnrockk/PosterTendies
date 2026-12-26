@@ -201,7 +201,7 @@ void MainWindow::buildUi() {
     previewLabel_->setStyleSheet("QLabel#Preview { color:#aeb5a0; padding:16px; }");
     stageLayout->addWidget(previewLabel_);
     canvasLayout->addWidget(stage, 1);
-    auto* footer = new QLabel("Portrait preview  ·  Export target: 1179 × 2556 PNG");
+    auto* footer = new QLabel("Portrait preview  ·  Export size follows the selected device preset");
     footer->setObjectName("Muted");
     canvasLayout->addWidget(footer);
     centerLayout->addWidget(canvas, 1);
