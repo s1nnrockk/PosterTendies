@@ -288,6 +288,31 @@ void MainWindow::buildUi() {
     transformButtons->addWidget(resetButton);
     inspectorLayout->addLayout(transformButtons);
 
+    auto* adjustmentTitle = new QLabel("IMAGE ADJUSTMENTS");
+    adjustmentTitle->setObjectName("Section");
+    inspectorLayout->addWidget(adjustmentTitle);
+    auto* brightnessLabel = new QLabel("Brightness · 0");
+    brightnessLabel->setObjectName("Muted");
+    inspectorLayout->addWidget(brightnessLabel);
+    brightnessSlider_ = new QSlider(Qt::Horizontal);
+    brightnessSlider_->setRange(-100, 100);
+    brightnessSlider_->setValue(0);
+    inspectorLayout->addWidget(brightnessSlider_);
+    auto* contrastLabel = new QLabel("Contrast · 100%");
+    contrastLabel->setObjectName("Muted");
+    inspectorLayout->addWidget(contrastLabel);
+    contrastSlider_ = new QSlider(Qt::Horizontal);
+    contrastSlider_->setRange(50, 150);
+    contrastSlider_->setValue(100);
+    inspectorLayout->addWidget(contrastSlider_);
+    auto* saturationLabel = new QLabel("Saturation · 100%");
+    saturationLabel->setObjectName("Muted");
+    inspectorLayout->addWidget(saturationLabel);
+    saturationSlider_ = new QSlider(Qt::Horizontal);
+    saturationSlider_->setRange(0, 200);
+    saturationSlider_->setValue(100);
+    inspectorLayout->addWidget(saturationSlider_);
+
     auto* motionTitle = new QLabel("MOTION PREVIEW");
     motionTitle->setObjectName("Section");
     inspectorLayout->addWidget(motionTitle);
@@ -331,6 +356,21 @@ void MainWindow::buildUi() {
     connect(zoomSlider_, &QSlider::valueChanged, this, [this] { saveSettings(); });
     connect(horizontalPositionSlider_, &QSlider::valueChanged, this, [this] { saveSettings(); });
     connect(verticalPositionSlider_, &QSlider::valueChanged, this, [this] { saveSettings(); });
+    connect(brightnessSlider_, &QSlider::valueChanged, this, [this, brightnessLabel](int value) {
+        brightnessLabel->setText(QString("Brightness · %1").arg(value));
+        updatePreview();
+        saveSettings();
+    });
+    connect(contrastSlider_, &QSlider::valueChanged, this, [this, contrastLabel](int value) {
+        contrastLabel->setText(QString("Contrast · %1%").arg(value));
+        updatePreview();
+        saveSettings();
+    });
+    connect(saturationSlider_, &QSlider::valueChanged, this, [this, saturationLabel](int value) {
+        saturationLabel->setText(QString("Saturation · %1%").arg(value));
+        updatePreview();
+        saveSettings();
+    });
     const auto rotateTransform = [this] {
         rotationDegrees_ = (rotationDegrees_ + 90) % 360;
         updatePreview();
@@ -341,6 +381,9 @@ void MainWindow::buildUi() {
         zoomSlider_->setValue(100);
         horizontalPositionSlider_->setValue(0);
         verticalPositionSlider_->setValue(0);
+        brightnessSlider_->setValue(0);
+        contrastSlider_->setValue(100);
+        saturationSlider_->setValue(100);
         rotationDegrees_ = 0;
         flipHorizontal_ = false;
         flipVertical_ = false;
@@ -396,6 +439,9 @@ bool MainWindow::loadImageFromPath(const QString& fileName) {
     zoomSlider_->setValue(100);
     horizontalPositionSlider_->setValue(0);
     verticalPositionSlider_->setValue(0);
+    brightnessSlider_->setValue(0);
+    contrastSlider_->setValue(100);
+    saturationSlider_->setValue(100);
     rotationDegrees_ = 0;
     flipHorizontal_ = false;
     flipVertical_ = false;
@@ -475,6 +521,9 @@ void MainWindow::saveSettings() const {
     settings.setValue("rotation", rotationDegrees_);
     settings.setValue("flipHorizontal", flipHorizontal_);
     settings.setValue("flipVertical", flipVertical_);
+    settings.setValue("brightness", brightnessSlider_ ? brightnessSlider_->value() : 0);
+    settings.setValue("contrast", contrastSlider_ ? contrastSlider_->value() : 100);
+    settings.setValue("saturation", saturationSlider_ ? saturationSlider_->value() : 100);
 }
 
 void MainWindow::loadSettings() {
@@ -483,6 +532,9 @@ void MainWindow::loadSettings() {
     const int zoom = settings.value("zoom", 100).toInt();
     const int horizontal = settings.value("horizontalPosition", 0).toInt();
     const int vertical = settings.value("verticalPosition", 0).toInt();
+    const int brightness = settings.value("brightness", 0).toInt();
+    const int contrast = settings.value("contrast", 100).toInt();
+    const int saturation = settings.value("saturation", 100).toInt();
     rotationDegrees_ = settings.value("rotation", 0).toInt() % 360;
     flipHorizontal_ = settings.value("flipHorizontal", false).toBool();
     flipVertical_ = settings.value("flipVertical", false).toBool();
@@ -490,6 +542,9 @@ void MainWindow::loadSettings() {
     if (zoomSlider_) zoomSlider_->setValue(qBound(100, zoom, 250));
     if (horizontalPositionSlider_) horizontalPositionSlider_->setValue(qBound(-100, horizontal, 100));
     if (verticalPositionSlider_) verticalPositionSlider_->setValue(qBound(-100, vertical, 100));
+    if (brightnessSlider_) brightnessSlider_->setValue(qBound(-100, brightness, 100));
+    if (contrastSlider_) contrastSlider_->setValue(qBound(50, contrast, 150));
+    if (saturationSlider_) saturationSlider_->setValue(qBound(0, saturation, 200));
     saveSettings();
 }
 
@@ -508,8 +563,34 @@ QImage MainWindow::renderWallpaper(const QSize& size) const {
         transform.scale(flipHorizontal_ ? -1.0 : 1.0, flipVertical_ ? -1.0 : 1.0);
         oriented = oriented.transformed(transform, Qt::SmoothTransformation);
     }
-    return cropImage(oriented, size, zoomSlider_->value() / 100.0,
+    QImage output = cropImage(oriented, size, zoomSlider_->value() / 100.0,
         horizontalPositionSlider_->value(), verticalPositionSlider_->value());
+    const int brightness = brightnessSlider_ ? brightnessSlider_->value() : 0;
+    const double contrast = contrastSlider_ ? contrastSlider_->value() / 100.0 : 1.0;
+    const double saturation = saturationSlider_ ? saturationSlider_->value() / 100.0 : 1.0;
+    if (output.isNull() || (brightness == 0 && qFuzzyCompare(contrast, 1.0) && qFuzzyCompare(saturation, 1.0)))
+        return output;
+
+    output = output.convertToFormat(QImage::Format_ARGB32);
+    for (int y = 0; y < output.height(); ++y) {
+        auto* line = reinterpret_cast<QRgb*>(output.scanLine(y));
+        for (int x = 0; x < output.width(); ++x) {
+            const QRgb pixel = line[x];
+            const auto adjust = [brightness, contrast](int channel) {
+                const double value = (channel - 127.5) * contrast + 127.5 + brightness * 1.5;
+                return qBound(0, qRound(value), 255);
+            };
+            int red = adjust(qRed(pixel));
+            int green = adjust(qGreen(pixel));
+            int blue = adjust(qBlue(pixel));
+            const int gray = qRound(0.299 * red + 0.587 * green + 0.114 * blue);
+            red = qBound(0, qRound(gray + (red - gray) * saturation), 255);
+            green = qBound(0, qRound(gray + (green - gray) * saturation), 255);
+            blue = qBound(0, qRound(gray + (blue - gray) * saturation), 255);
+            line[x] = qRgba(red, green, blue, qAlpha(pixel));
+        }
+    }
+    return output;
 }
 
 void MainWindow::updatePreview() {
