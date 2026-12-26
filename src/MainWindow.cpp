@@ -6,6 +6,9 @@
 #include <QSettings>
 #include <QLineEdit>
 #include <QMimeData>
+#include <QUrl>
+#include <QTextCursor>
+#include <QTextDocument>
 #include <QFileInfo>
 #include <QDialog>
 #include <QDialogButtonBox>
