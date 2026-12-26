@@ -18,11 +18,11 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
-    qInfo().noquote() << QString("Archive OK: %1 entries · %2 · %3 images · %4 videos · %5 plists")
+    qInfo().noquote() << QString("Archive OK: %1 entries · %2 · %3 images · %4 videos · %5 plists · %6 descriptors")
         .arg(info.entryCount)
         .arg(info.format)
         .arg(info.imageCount)
         .arg(info.videoCount)
-        .arg(info.plistCount);
+        .arg(info.plistCount)\n        .arg(info.descriptorCount);
     return 0;
 }
