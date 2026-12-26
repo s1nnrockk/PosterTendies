@@ -2,6 +2,7 @@
 #include "TendiesArchive.h"
 
 #include <QApplication>
+#include <QByteArray>
 #include <QFont>
 #include <cstdio>
 #include <cstring>
