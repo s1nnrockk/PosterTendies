@@ -5,6 +5,8 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QPlainTextEdit>
+#include <QShortcut>
+#include <QKeySequence>
 #include <QComboBox>
 #include <QFrame>
 #include <QHBoxLayout>
@@ -301,19 +303,30 @@ void MainWindow::buildUi() {
     connect(zoomSlider_, &QSlider::valueChanged, this, &MainWindow::updatePreview);
     connect(horizontalPositionSlider_, &QSlider::valueChanged, this, &MainWindow::updatePreview);
     connect(verticalPositionSlider_, &QSlider::valueChanged, this, &MainWindow::updatePreview);
-    connect(rotateButton, &QPushButton::clicked, this, [this] {
+    const auto rotateTransform = [this] {
         rotationDegrees_ = (rotationDegrees_ + 90) % 360;
         updatePreview();
         setStatus(QString("Image rotated · %1°").arg(rotationDegrees_));
-    });
-    connect(resetButton, &QPushButton::clicked, this, [this] {
+    };
+    const auto resetTransform = [this] {
         zoomSlider_->setValue(100);
         horizontalPositionSlider_->setValue(0);
         verticalPositionSlider_->setValue(0);
         rotationDegrees_ = 0;
         updatePreview();
         setStatus("Transform reset");
-    });
+    };
+    connect(rotateButton, &QPushButton::clicked, this, rotateTransform);
+    connect(resetButton, &QPushButton::clicked, this, resetTransform);
+
+    auto* importShortcut = new QShortcut(QKeySequence::Open, this);
+    auto* exportShortcut = new QShortcut(QKeySequence::Save, this);
+    auto* rotateShortcut = new QShortcut(QKeySequence("Ctrl+R"), this);
+    auto* resetShortcut = new QShortcut(QKeySequence("Ctrl+Shift+R"), this);
+    connect(importShortcut, &QShortcut::activated, this, &MainWindow::importImage);
+    connect(exportShortcut, &QShortcut::activated, this, &MainWindow::exportPng);
+    connect(rotateShortcut, &QShortcut::activated, this, rotateTransform);
+    connect(resetShortcut, &QShortcut::activated, this, resetTransform);
     setStatus("Ready · Import an image to begin");
 }
 
