@@ -8,6 +8,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 #include <QPixmap>
+#include <QTransform>
 #include <QtMath>
 
 namespace {
@@ -17,6 +18,24 @@ QPushButton* makeButton(const QString& text, const QString& objectName = {}) {
     button->setCursor(Qt::PointingHandCursor);
     button->setMinimumHeight(38);
     return button;
+}
+
+QImage cropImage(const QImage& source, const QSize& target, double zoom, int horizontal, int vertical) {
+    if (source.isNull() || target.isEmpty()) return {};
+    QImage fitted = source.scaled(target, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+    const double safeZoom = qMax(1.0, zoom);
+    const QSize zoomedSize(qMax(target.width(), qRound(fitted.width() * safeZoom)),
+                           qMax(target.height(), qRound(fitted.height() * safeZoom)));
+    if (fitted.size() != zoomedSize)
+        fitted = fitted.scaled(zoomedSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+
+    const int extraX = qMax(0, fitted.width() - target.width());
+    const int extraY = qMax(0, fitted.height() - target.height());
+    const double xAnchor = qBound(0.0, 0.5 + horizontal / 200.0, 1.0);
+    const double yAnchor = qBound(0.0, 0.5 + vertical / 200.0, 1.0);
+    const int cropX = qBound(0, qRound(extraX * xAnchor), extraX);
+    const int cropY = qBound(0, qRound(extraY * yAnchor), extraY);
+    return fitted.copy(cropX, cropY, target.width(), target.height());
 }
 }
 
@@ -62,7 +81,7 @@ void MainWindow::buildUi() {
     auto* brandBox = new QVBoxLayout;
     auto* brand = new QLabel("POSTER TENDIES");
     brand->setObjectName("Brand");
-    auto* subtitle = new QLabel("C++ DESKTOP EDITION  ·  0.1.0");
+    auto* subtitle = new QLabel("C++ DESKTOP EDITION  ·  0.2.0");
     subtitle->setObjectName("Muted");
     brandBox->addWidget(brand);
     brandBox->addWidget(subtitle);
@@ -118,7 +137,7 @@ void MainWindow::buildUi() {
     eyebrow->setObjectName("Section");
     auto* title = new QLabel("Image Studio");
     title->setStyleSheet("font-size:25px; font-weight:800;");
-    auto* description = new QLabel("Create and prepare your iPhone wallpaper.");
+    auto* description = new QLabel("Compose, crop and prepare your iPhone wallpaper.");
     description->setObjectName("Muted");
     headingText->addWidget(eyebrow);
     headingText->addWidget(title);
@@ -137,7 +156,7 @@ void MainWindow::buildUi() {
     auto* canvasHeader = new QHBoxLayout;
     auto* canvasLabel = new QLabel("PREVIEW CANVAS");
     canvasLabel->setObjectName("Section");
-    auto* canvasState = new QLabel("EMPTY CANVAS");
+    auto* canvasState = new QLabel("LIVE PREVIEW");
     canvasState->setObjectName("Muted");
     canvasHeader->addWidget(canvasLabel);
     canvasHeader->addStretch();
@@ -170,7 +189,7 @@ void MainWindow::buildUi() {
     inspector->setFixedWidth(260);
     auto* inspectorLayout = new QVBoxLayout(inspector);
     inspectorLayout->setContentsMargins(18, 24, 18, 18);
-    inspectorLayout->setSpacing(14);
+    inspectorLayout->setSpacing(12);
     auto* inspectorTitle = new QLabel("INSPECTOR");
     inspectorTitle->setObjectName("Section");
     inspectorLayout->addWidget(inspectorTitle);
@@ -183,6 +202,7 @@ void MainWindow::buildUi() {
     imageInfoLabel_->setObjectName("Muted");
     imageInfoLabel_->setWordWrap(true);
     inspectorLayout->addWidget(imageInfoLabel_);
+
     auto* transformTitle = new QLabel("TRANSFORM");
     transformTitle->setObjectName("Section");
     inspectorLayout->addWidget(transformTitle);
@@ -190,9 +210,33 @@ void MainWindow::buildUi() {
     zoomLabel->setObjectName("Muted");
     inspectorLayout->addWidget(zoomLabel);
     zoomSlider_ = new QSlider(Qt::Horizontal);
-    zoomSlider_->setRange(50, 250);
+    zoomSlider_->setRange(100, 250);
     zoomSlider_->setValue(100);
     inspectorLayout->addWidget(zoomSlider_);
+
+    auto* horizontalLabel = new QLabel("Horizontal position");
+    horizontalLabel->setObjectName("Muted");
+    inspectorLayout->addWidget(horizontalLabel);
+    horizontalPositionSlider_ = new QSlider(Qt::Horizontal);
+    horizontalPositionSlider_->setRange(-100, 100);
+    horizontalPositionSlider_->setValue(0);
+    inspectorLayout->addWidget(horizontalPositionSlider_);
+
+    auto* verticalLabel = new QLabel("Vertical position");
+    verticalLabel->setObjectName("Muted");
+    inspectorLayout->addWidget(verticalLabel);
+    verticalPositionSlider_ = new QSlider(Qt::Horizontal);
+    verticalPositionSlider_->setRange(-100, 100);
+    verticalPositionSlider_->setValue(0);
+    inspectorLayout->addWidget(verticalPositionSlider_);
+
+    auto* transformButtons = new QHBoxLayout;
+    auto* rotateButton = makeButton("↻ Rotate");
+    auto* resetButton = makeButton("Reset");
+    transformButtons->addWidget(rotateButton);
+    transformButtons->addWidget(resetButton);
+    inspectorLayout->addLayout(transformButtons);
+
     auto* motionTitle = new QLabel("MOTION PREVIEW");
     motionTitle->setObjectName("Section");
     inspectorLayout->addWidget(motionTitle);
@@ -219,19 +263,32 @@ void MainWindow::buildUi() {
     connect(exportButton, &QPushButton::clicked, this, &MainWindow::exportPng);
     connect(openButton, &QPushButton::clicked, this, &MainWindow::openTendies);
     connect(builderNav, &QPushButton::clicked, this, &MainWindow::openTendies);
-    connect(motionNav, &QPushButton::clicked, this, [this, motionButton] {
+
+    const auto toggleMotion = [this, motionButton] {
         motionEnabled_ = !motionEnabled_;
         if (motionEnabled_) motionTimer_.start(40); else motionTimer_.stop();
         motionButton->setText(motionEnabled_ ? "Ⅱ  Pause motion preview" : "▶  Toggle motion preview");
         setStatus(motionEnabled_ ? "Motion preview enabled" : "Motion preview paused");
-    });
-    connect(motionButton, &QPushButton::clicked, this, [this, motionButton] {
-        motionEnabled_ = !motionEnabled_;
-        if (motionEnabled_) motionTimer_.start(40); else motionTimer_.stop();
-        motionButton->setText(motionEnabled_ ? "Ⅱ  Pause motion preview" : "▶  Toggle motion preview");
-        setStatus(motionEnabled_ ? "Motion preview enabled" : "Motion preview paused");
-    });
+    };
+    connect(motionNav, &QPushButton::clicked, this, toggleMotion);
+    connect(motionButton, &QPushButton::clicked, this, toggleMotion);
+
     connect(zoomSlider_, &QSlider::valueChanged, this, &MainWindow::updatePreview);
+    connect(horizontalPositionSlider_, &QSlider::valueChanged, this, &MainWindow::updatePreview);
+    connect(verticalPositionSlider_, &QSlider::valueChanged, this, &MainWindow::updatePreview);
+    connect(rotateButton, &QPushButton::clicked, this, [this] {
+        rotationDegrees_ = (rotationDegrees_ + 90) % 360;
+        updatePreview();
+        setStatus(QString("Image rotated · %1°").arg(rotationDegrees_));
+    });
+    connect(resetButton, &QPushButton::clicked, this, [this] {
+        zoomSlider_->setValue(100);
+        horizontalPositionSlider_->setValue(0);
+        verticalPositionSlider_->setValue(0);
+        rotationDegrees_ = 0;
+        updatePreview();
+        setStatus("Transform reset");
+    });
     setStatus("Ready · Import an image to begin");
 }
 
@@ -245,27 +302,39 @@ void MainWindow::importImage() {
         return;
     }
     sourceImage_ = loaded;
+    zoomSlider_->setValue(100);
+    horizontalPositionSlider_->setValue(0);
+    verticalPositionSlider_->setValue(0);
+    rotationDegrees_ = 0;
     imageInfoLabel_->setText(QString("%1\n%2 × %3").arg(QFileInfo(fileName).fileName())
         .arg(sourceImage_.width()).arg(sourceImage_.height()));
     setStatus("Imported: " + QFileInfo(fileName).fileName());
     updatePreview();
 }
 
+QImage MainWindow::renderWallpaper(const QSize& size) const {
+    if (sourceImage_.isNull()) return {};
+    QImage oriented = sourceImage_;
+    if (rotationDegrees_ != 0) {
+        QTransform transform;
+        transform.rotate(rotationDegrees_);
+        oriented = oriented.transformed(transform, Qt::SmoothTransformation);
+    }
+    return cropImage(oriented, size, zoomSlider_->value() / 100.0,
+        horizontalPositionSlider_->value(), verticalPositionSlider_->value());
+}
+
 void MainWindow::updatePreview() {
     if (sourceImage_.isNull()) return;
-    const QSize target(244, 530);
-    QImage fitted = sourceImage_.scaled(target, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-    const double zoom = zoomSlider_->value() / 100.0;
-    fitted = fitted.scaled(qMax(1, static_cast<int>(fitted.width() * zoom)),
-        qMax(1, static_cast<int>(fitted.height() * zoom)), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-    if (fitted.width() < target.width() || fitted.height() < target.height())
-        fitted = fitted.scaled(target, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-    const double offset = motionEnabled_ ? qSin(motionPhase_ * 0.052) * 7.0 : 0.0;
-    const int cropX = qBound(0, (fitted.width() - target.width()) / 2 + static_cast<int>(offset),
-        qMax(0, fitted.width() - target.width()));
-    const int cropY = qMax(0, (fitted.height() - target.height()) / 2);
-    const QImage cropped = fitted.copy(cropX, cropY, target.width(), target.height());
-    previewLabel_->setPixmap(QPixmap::fromImage(cropped).scaled(
+    QImage frame = renderWallpaper(QSize(244, 530));
+    if (motionEnabled_) {
+        const double drift = qSin(motionPhase_ * 0.052) * 5.0;
+        QTransform transform;
+        transform.translate(drift, 0);
+        frame = frame.transformed(transform, Qt::SmoothTransformation);
+        frame = frame.scaled(244, 530, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    }
+    previewLabel_->setPixmap(QPixmap::fromImage(frame).scaled(
         previewLabel_->size() - QSize(6, 6), Qt::KeepAspectRatio, Qt::SmoothTransformation));
     previewLabel_->setText({});
 }
@@ -278,16 +347,8 @@ void MainWindow::exportPng() {
     const QString fileName = QFileDialog::getSaveFileName(this, "Export wallpaper",
         "PosterTendies-Wallpaper.png", "PNG image (*.png)");
     if (fileName.isEmpty()) return;
-    const QSize outputSize(1179, 2556);
-    QImage output = sourceImage_.scaled(outputSize, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-    const double zoom = zoomSlider_->value() / 100.0;
-    output = output.scaled(qMax(outputSize.width(), static_cast<int>(output.width() * zoom)),
-        qMax(outputSize.height(), static_cast<int>(output.height() * zoom)),
-        Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-    const int cropX = qMax(0, (output.width() - outputSize.width()) / 2);
-    const int cropY = qMax(0, (output.height() - outputSize.height()) / 2);
-    output = output.copy(cropX, cropY, outputSize.width(), outputSize.height());
-    if (!output.save(fileName, "PNG")) {
+    const QImage output = renderWallpaper(QSize(1179, 2556));
+    if (output.isNull() || !output.save(fileName, "PNG")) {
         QMessageBox::critical(this, "Export failed", "Could not write the PNG file.");
         return;
     }
