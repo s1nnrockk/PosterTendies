@@ -4,6 +4,7 @@
 #include <QLabel>
 #include <QSlider>
 #include <QTimer>
+#include <QComboBox>
 
 class MainWindow final : public QMainWindow {
     Q_OBJECT
@@ -16,11 +17,14 @@ private:
     void openTendies();
     void updatePreview();
     void setStatus(const QString& message);
+    QSize targetResolution() const;
     QImage renderWallpaper(const QSize& size) const;
     QImage sourceImage_;
     QLabel* previewLabel_ = nullptr;
     QLabel* statusLabel_ = nullptr;
     QLabel* imageInfoLabel_ = nullptr;
+    QLabel* resolutionLabel_ = nullptr;
+    QComboBox* devicePreset_ = nullptr;
     QSlider* zoomSlider_ = nullptr;
     QSlider* horizontalPositionSlider_ = nullptr;
     QSlider* verticalPositionSlider_ = nullptr;
