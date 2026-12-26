@@ -29,6 +29,16 @@ jobs:
           cmake -S . -B build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="C:\Qt\6.8.3\msvc2022_64"
       - name: Build
         run: cmake --build build --config Release
+      - name: Smoke test ZIP inspector
+        shell: pwsh
+        run: |
+          $testRoot = Join-Path $env:RUNNER_TEMP "poster-tendies-smoke"
+          New-Item -ItemType Directory -Force -Path "$testRoot\descriptors\sample" | Out-Null
+          Set-Content -Path "$testRoot\descriptors\sample\manifest.plist" -Value "<plist><dict/></plist>" -NoNewline
+          Compress-Archive -Path "$testRoot\descriptors" -DestinationPath "$testRoot\sample.zip" -Force
+          Copy-Item "$testRoot\sample.zip" "$testRoot\sample.tendies"
+          & "build\PosterTendies.exe" --validate-archive "$testRoot\sample.tendies"
+          if ($LASTEXITCODE -ne 0) { throw "Tendies archive smoke test failed" }
       - name: Deploy Qt libraries
         shell: pwsh
         run: |
