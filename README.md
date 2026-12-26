@@ -1,6 +1,6 @@
 # PosterTendies
 
-A native C++ desktop editor for preparing iPhone wallpapers and building Tendies packages.
+A native C++ desktop editor for preparing iPhone wallpapers and inspecting Tendies / PosterBoard packages.
 
 ## Tech stack
 - C++20
@@ -8,15 +8,19 @@ A native C++ desktop editor for preparing iPhone wallpapers and building Tendies
 - CMake
 - GitHub Actions (Windows x64 builds)
 
-## Current MVP
+## Current desktop build
 - Import PNG, JPG, BMP and WebP images
 - iPhone portrait preview
-- Scale control
-- Export 1179 x 2556 PNG
-- Basic motion preview
-- Tendies package picker placeholder
+- Scale, horizontal and vertical crop positioning
+- Rotate image in 90-degree steps and reset transforms
+- Export a 1179 x 2556 PNG using the exact preview crop settings
+- Lightweight motion preview
+- Read-only .tendies / ZIP package inspector
+- Detect common top-level container and descriptor(s) package layouts
+- Show entry names and compressed / uncompressed sizes
 
-**Important:** Native .tendies archive parsing, PosterBoard descriptor editing, depth assets and animated wallpaper export are not implemented yet. The current package picker does not modify or export .tendies files.
+## Package inspector limits
+The inspector reads the ZIP central directory only. It does not extract files, rewrite descriptors, randomize identifiers, or export a modified .tendies package. ZIP64 and multi-disk ZIP files are not supported in this preview build. Treat the package layout label as a structural hint, not a full compatibility validation.
 
 ## Build locally
 Requires Visual Studio 2022 C++ Build Tools, CMake and Qt 6.8.3 (MSVC 2022 64-bit).
@@ -27,11 +31,11 @@ cmake --build build --config Release
 ~~~
 
 ## Windows EXE
-Every push to main starts the **Build Windows EXE** workflow. Download the PosterTendies-Windows-x64 artifact from the completed GitHub Actions run. It contains the executable and required Qt runtime libraries.
+Every push to main starts the Build Windows EXE workflow. Download the PosterTendies-Windows-x64 artifact from the completed GitHub Actions run. It contains the executable and required Qt runtime libraries.
 
 ## Roadmap
-1. Native Tendies archive inspection
-2. PosterBoard descriptor parser and validator
-3. Safe resource replacement
-4. Depth and motion asset editor
-5. Native Tendies export
+1. Inspect and safely extract archive contents into a temporary workspace
+2. Parse PosterBoard descriptor metadata and validate required assets
+3. Add layer/resource preview
+4. Build a real wallpaper package from supported assets
+5. Export native .tendies packages
