@@ -50,7 +50,7 @@ jobs:
           Set-Content -Path "$testRoot\descriptors\sample\manifest.plist" -Value "<plist><dict/></plist>" -NoNewline
           Compress-Archive -Path "$testRoot\descriptors" -DestinationPath "$testRoot\sample.zip" -Force
           Copy-Item "$testRoot\sample.zip" "$testRoot\sample.tendies"
-          & "build\PosterTendies.exe" --validate-archive "$testRoot\sample.tendies"
+          & "build\PosterTendiesArchiveCheck.exe" "$testRoot\sample.tendies"
           if ($LASTEXITCODE -ne 0) { throw "Tendies archive smoke test failed" }
       - name: Deploy Qt libraries
         shell: pwsh
