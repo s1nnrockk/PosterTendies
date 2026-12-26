@@ -23,6 +23,7 @@ int main(int argc, char* argv[]) {
         .arg(info.format)
         .arg(info.imageCount)
         .arg(info.videoCount)
-        .arg(info.plistCount)\n        .arg(info.descriptorCount);
+        .arg(info.plistCount)
+        .arg(info.descriptorCount);
     return 0;
 }
