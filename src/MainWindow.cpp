@@ -322,6 +322,7 @@ void MainWindow::buildUi() {
         rotationDegrees_ = (rotationDegrees_ + 90) % 360;
         updatePreview();
         setStatus(QString("Image rotated · %1°").arg(rotationDegrees_));
+        saveSettings();
     };
     const auto resetTransform = [this] {
         zoomSlider_->setValue(100);
@@ -330,6 +331,7 @@ void MainWindow::buildUi() {
         rotationDegrees_ = 0;
         updatePreview();
         setStatus("Transform reset");
+        saveSettings();
     };
     connect(rotateButton, &QPushButton::clicked, this, rotateTransform);
     connect(resetButton, &QPushButton::clicked, this, resetTransform);
@@ -535,14 +537,39 @@ void MainWindow::openTendies() {
     auto* summary = new QLabel(QString("%1  ·  %2  ·  %3 files")
         .arg(info.fileName, info.format).arg(info.entryCount));
     summary->setStyleSheet("font-weight:700; color:#d9eea5; padding:4px;");
+    auto* search = new QLineEdit;
+    search->setPlaceholderText("Find a file or folder in this package…");
+    search->setClearButtonEnabled(true);
+    search->setStyleSheet("QLineEdit { background:#20252d; color:#eef0e9; border:1px solid #343b46; border-radius:7px; padding:8px; }");
     auto* contents = new QPlainTextEdit;
     contents->setReadOnly(true);
     contents->setLineWrapMode(QPlainTextEdit::NoWrap);
     contents->setPlainText(report);
     contents->setStyleSheet("QPlainTextEdit { background:#15191f; color:#e7ebdf; border:1px solid #343b46; border-radius:8px; padding:10px; font-family:Consolas; }");
+    connect(search, &QLineEdit::textChanged, contents, [contents](const QString& query) {
+        if (query.isEmpty()) return;
+        QTextCursor cursor = contents->textCursor();
+        cursor.movePosition(QTextCursor::Start);
+        contents->setTextCursor(cursor);
+        contents->find(query, QTextDocument::FindCaseSensitively);
+    });
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close);
+    auto* saveReportButton = buttons->addButton("Save report", QDialogButtonBox::ActionRole);
+    connect(saveReportButton, &QPushButton::clicked, &dialog, [&dialog, report] {
+        const QString path = QFileDialog::getSaveFileName(&dialog, "Save package report",
+            "Tendies-Report.txt", "Text report (*.txt)");
+        if (path.isEmpty()) return;
+        QFile output(path);
+        if (!output.open(QIODevice::WriteOnly | QIODevice::Text)) {
+            QMessageBox::warning(&dialog, "Save failed", "Could not write the report file.");
+            return;
+        }
+        output.write(report.toUtf8());
+        QMessageBox::information(&dialog, "Report saved", "The package report was saved.");
+    });
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     layout->addWidget(summary);
+    layout->addWidget(search);
     layout->addWidget(contents, 1);
     layout->addWidget(buttons);
     dialog.exec();
