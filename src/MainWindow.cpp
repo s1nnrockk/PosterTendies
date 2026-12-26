@@ -375,18 +375,18 @@ void MainWindow::openTendies() {
     const double compressedMiB = info.compressedBytes / (1024.0 * 1024.0);
     const double uncompressedMiB = info.uncompressedBytes / (1024.0 * 1024.0);
     QString report;
-    report += "PACKAGE\\n" + info.fileName + "\\n\\n";
-    report += "DETECTED LAYOUT\\n" + info.format + "\\n\\n";
-    report += QString("FILES\\n%1 entries\\n%2 MiB compressed\\n%3 MiB uncompressed\\n\\n")
+    report += "PACKAGE\n" + info.fileName + "\n\n";
+    report += "DETECTED LAYOUT\n" + info.format + "\n\n";
+    report += QString("FILES\n%1 entries\n%2 MiB compressed\n%3 MiB uncompressed\n\n")
         .arg(info.entryCount)
         .arg(compressedMiB, 0, 'f', 2)
         .arg(uncompressedMiB, 0, 'f', 2);
-    report += "ROOT FOLDERS\\n";
-    report += info.roots.isEmpty() ? "(none detected)\\n" : info.roots.join("\\n") + "\\n";
-    report += "\\nARCHIVE CONTENTS (first 250 entries)\\n";
-    report += info.previewEntries.join("\\n");
+    report += "ROOT FOLDERS\n";
+    report += info.roots.isEmpty() ? "(none detected)\n" : info.roots.join("\n") + "\n";
+    report += "\nARCHIVE CONTENTS (first 250 entries)\n";
+    report += info.previewEntries.join("\n");
     if (info.entryCount > quint32(info.previewEntries.size()))
-        report += QString("\\n\\n... and %1 more entries").arg(info.entryCount - info.previewEntries.size());
+        report += QString("\n\n... and %1 more entries").arg(info.entryCount - info.previewEntries.size());
 
     QDialog dialog(this);
     dialog.setWindowTitle("Tendies package inspector");
