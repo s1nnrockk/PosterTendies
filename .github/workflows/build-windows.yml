@@ -50,8 +50,12 @@ jobs:
           Set-Content -Path "$testRoot\descriptors\sample\manifest.plist" -Value "<plist><dict/></plist>" -NoNewline
           Compress-Archive -Path "$testRoot\descriptors" -DestinationPath "$testRoot\sample.zip" -Force
           Copy-Item "$testRoot\sample.zip" "$testRoot\sample.tendies"
+          & "C:\Qt\6.8.3\msvc2022_64\bin\windeployqt.exe" --release --no-translations "build\PosterTendiesArchiveCheck.exe"
+          if ($LASTEXITCODE -ne 0) { throw "Could not deploy Qt runtime for archive validator" }
           & "build\PosterTendiesArchiveCheck.exe" "$testRoot\sample.tendies"
-          if ($LASTEXITCODE -ne 0) { throw "Tendies archive smoke test failed" }
+          $validatorExitCode = $LASTEXITCODE
+          Write-Host "Archive validator exit code: $validatorExitCode"
+          if ($validatorExitCode -ne 0) { throw "Tendies archive smoke test failed with exit code $validatorExitCode" }
       - name: Deploy Qt libraries
         shell: pwsh
         run: |
