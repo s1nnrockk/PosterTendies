@@ -13,6 +13,7 @@ struct TendiesArchiveInfo {
     quint32 imageCount = 0;
     quint32 videoCount = 0;
     quint32 plistCount = 0;
+    quint32 descriptorCount = 0;
     QStringList roots;
     QStringList previewEntries;
 };
