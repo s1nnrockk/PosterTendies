@@ -41,4 +41,6 @@ protected:
     bool motionEnabled_ = false;
     int motionPhase_ = 0;
     int rotationDegrees_ = 0;
+    bool flipHorizontal_ = false;
+    bool flipVertical_ = false;
 };
