@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: poster-tendies-${{ github.ref }}
+  group: poster-tendies-v2-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
