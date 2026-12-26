@@ -404,10 +404,13 @@ void MainWindow::openTendies() {
     QString report;
     report += "PACKAGE\n" + info.fileName + "\n\n";
     report += "DETECTED LAYOUT\n" + info.format + "\n\n";
-    report += QString("FILES\n%1 entries\n%2 MiB compressed\n%3 MiB uncompressed\n\n")
+    report += QString("FILES\n%1 entries\n%2 MiB compressed\n%3 MiB uncompressed\n\nASSET INVENTORY\n%4 images\n%5 videos\n%6 property lists\n\n")
         .arg(info.entryCount)
         .arg(compressedMiB, 0, 'f', 2)
-        .arg(uncompressedMiB, 0, 'f', 2);
+        .arg(uncompressedMiB, 0, 'f', 2)
+        .arg(info.imageCount)
+        .arg(info.videoCount)
+        .arg(info.plistCount);
     report += "ROOT FOLDERS\n";
     report += info.roots.isEmpty() ? "(none detected)\n" : info.roots.join("\n") + "\n";
     report += "\nARCHIVE CONTENTS (first 250 entries)\n";
