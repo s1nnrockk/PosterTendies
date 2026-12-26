@@ -5,6 +5,7 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QPlainTextEdit>
+#include <QComboBox>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QMessageBox>
@@ -148,10 +149,30 @@ void MainWindow::buildUi() {
     headingText->addWidget(description);
     heading->addLayout(headingText);
     heading->addStretch();
-    auto* resolution = new QLabel("iPhone Portrait  ·  1179 × 2556");
-    resolution->setObjectName("Muted");
-    heading->addWidget(resolution, 0, Qt::AlignVCenter);
+    auto* presetBox = new QVBoxLayout;
+    auto* presetCaption = new QLabel("DEVICE PRESET");
+    presetCaption->setObjectName("Section");
+    devicePreset_ = new QComboBox;
+    devicePreset_->addItem("iPhone 11 · 828 × 1792", QSize(828, 1792));
+    devicePreset_->addItem("iPhone 11 Pro · 1125 × 2436", QSize(1125, 2436));
+    devicePreset_->addItem("iPhone 12 / 13 / 14 · 1170 × 2532", QSize(1170, 2532));
+    devicePreset_->addItem("iPhone 14 Pro · 1179 × 2556", QSize(1179, 2556));
+    devicePreset_->addItem("iPhone 15 Pro Max · 1290 × 2796", QSize(1290, 2796));
+    devicePreset_->setMinimumWidth(220);
+    devicePreset_->setMinimumHeight(36);
+    devicePreset_->setStyleSheet("QComboBox { background:#242932; border:1px solid #343b46; border-radius:8px; padding:6px 9px; color:#e9ecdf; } QComboBox QAbstractItemView { background:#20252d; color:#e9ecdf; selection-background-color:#3a4930; }");
+    resolutionLabel_ = new QLabel("EXPORT · 828 × 1792");
+    resolutionLabel_->setObjectName("Muted");
+    presetBox->addWidget(presetCaption);
+    presetBox->addWidget(devicePreset_);
+    heading->addLayout(presetBox);
+    heading->addSpacing(14);
+    heading->addWidget(resolutionLabel_, 0, Qt::AlignVCenter);
     centerLayout->addLayout(heading);
+    connect(devicePreset_, &QComboBox::currentIndexChanged, this, [this](int index) {
+        const QSize size = devicePreset_->itemData(index).toSize();
+        resolutionLabel_->setText(QString("EXPORT · %1 × %2").arg(size.width()).arg(size.height()));
+    });
 
     auto* canvas = new QFrame;
     canvas->setObjectName("Canvas");
@@ -316,6 +337,12 @@ void MainWindow::importImage() {
     updatePreview();
 }
 
+QSize MainWindow::targetResolution() const {
+    if (!devicePreset_) return QSize(828, 1792);
+    const QSize selected = devicePreset_->currentData().toSize();
+    return selected.isValid() ? selected : QSize(828, 1792);
+}
+
 QImage MainWindow::renderWallpaper(const QSize& size) const {
     if (sourceImage_.isNull()) return {};
     QImage oriented = sourceImage_;
@@ -351,7 +378,7 @@ void MainWindow::exportPng() {
     const QString fileName = QFileDialog::getSaveFileName(this, "Export wallpaper",
         "PosterTendies-Wallpaper.png", "PNG image (*.png)");
     if (fileName.isEmpty()) return;
-    const QImage output = renderWallpaper(QSize(1179, 2556));
+    const QImage output = renderWallpaper(targetResolution());
     if (output.isNull() || !output.save(fileName, "PNG")) {
         QMessageBox::critical(this, "Export failed", "Could not write the PNG file.");
         return;
