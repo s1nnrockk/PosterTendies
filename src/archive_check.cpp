@@ -5,14 +5,15 @@
 
 int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
-    if (argc != 2) {
+    const QStringList args = app.arguments();
+    if (args.size() != 2) {
         qCritical().noquote() << "Usage: PosterTendiesArchiveCheck <file.tendies>";
         return 64;
     }
 
     TendiesArchiveInfo info;
     QString error;
-    if (!TendiesArchive::inspect(QString::fromLocal8Bit(argv[1]), info, error)) {
+    if (!TendiesArchive::inspect(args.at(1), info, error)) {
         qCritical().noquote() << "Archive validation failed:" << error;
         return 2;
     }
